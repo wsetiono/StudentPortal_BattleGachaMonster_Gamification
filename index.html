@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monster Academy - Course Progress Gamification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)); }
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            color: #FFD700;
+            font-size: 1.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+        }
+
+        .session-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .session-item:hover::before {
+            left: 100%;
+        }
+
+        .session-item:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .session-item.completed {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border-color: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+        }
+
+        .session-item.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .summon-btn {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #000;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summon-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .summon-btn:hover:not(:disabled)::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .summon-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .summon-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .monster-collection {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .monster-collection::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .monster-collection::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .monster-collection::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        .monster-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .monster-card:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .monster-card.selected {
+            border-color: #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            animation: selectedPulse 1s infinite;
+        }
+
+        @keyframes selectedPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .monster-icon {
+            font-size: 3em;
+            margin-bottom: 5px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .monster-name {
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .monster-rarity {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .rarity-common { border-color: #95a5a6; background: rgba(149, 165, 166, 0.1); }
+        .rarity-uncommon { border-color: #27ae60; background: rgba(39, 174, 96, 0.1); }
+        .rarity-rare { border-color: #3498db; background: rgba(52, 152, 219, 0.1); }
+        .rarity-epic { border-color: #9b59b6; background: rgba(155, 89, 182, 0.1); }
+        .rarity-legendary { 
+            border-color: #f39c12; 
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.2), rgba(255, 215, 0, 0.2));
+            animation: legendaryGlow 2s infinite;
+        }
+
+        @keyframes legendaryGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(243, 156, 18, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(243, 156, 18, 0.8); }
+        }
+
+        /* Summon Animation */
+        .summon-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .summon-animation.active {
+            display: flex;
+        }
+
+        .summon-box {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: boxRotate 2s ease-in-out;
+        }
+
+        @keyframes boxRotate {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.2); }
+            100% { transform: rotateY(360deg) scale(0); opacity: 0; }
+        }
+
+        .box-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border: 3px solid #fff;
+            opacity: 0.9;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .dna-container {
+            position: absolute;
+            width: 100px;
+            height: 300px;
+            display: none;
+        }
+
+        .dna-container.active {
+            display: block;
+            animation: dnaRotate 2s ease-in-out;
+        }
+
+        @keyframes dnaRotate {
+            0% { transform: rotateY(0deg) scale(0); opacity: 0; }
+            50% { transform: rotateY(360deg) scale(1); opacity: 1; }
+            100% { transform: rotateY(720deg) scale(1.5); opacity: 0; }
+        }
+
+        .dna-strand {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #00ff00, #00ffff, #ff00ff);
+            opacity: 0.7;
+            animation: dnaWave 1s infinite;
+            border-radius: 50px;
+        }
+
+        @keyframes dnaWave {
+            0%, 100% { transform: scaleY(1) rotateZ(0deg); }
+            50% { transform: scaleY(1.2) rotateZ(5deg); }
+        }
+
+        .light-sparks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .light-sparks.active {
+            display: block;
+        }
+
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 100px;
+            bottom: 0;
+            animation: sparkUp 3s ease-out;
+        }
+
+        @keyframes sparkUp {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            20% { transform: translateY(-100px) scale(1); opacity: 1; }
+            100% { transform: translateY(-600px) scale(0.5); opacity: 0; }
+        }
+
+        .particle-burst {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .particle-burst.active {
+            display: block;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: particleBurst 1s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+        }
+
+        .revealed-monster {
+            position: absolute;
+            font-size: 8em;
+            animation: monsterReveal 1s ease-out;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+        }
+
+        @keyframes monsterReveal {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+
+        /* Battle System */
+        .battle-arena {
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .battle-arena.active {
+            display: block;
+            animation: battleAppear 0.5s ease-out;
+        }
+
+        @keyframes battleAppear {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .battle-field {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .fighter {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .fighter-monster {
+            font-size: 5em;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+            animation: monsterIdle 2s ease-in-out infinite;
+        }
+
+        @keyframes monsterIdle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .health-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444, #ff6666);
+            transition: width 0.5s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .health-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: healthShine 2s infinite;
+        }
+
+        @keyframes healthShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .abilities {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .ability-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ability-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .ability-btn:hover:not(:disabled)::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .ability-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .ability-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .vs-text {
+            font-size: 3em;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: vsPulse 1s infinite;
+        }
+
+        @keyframes vsPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .battle-log {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .battle-log::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .battle-log::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .battle-log::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 3px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #FFD700;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            z-index: 2000;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        .battle-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .battle-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Monster Academy 🎮</h1>
+            <p>Complete sessions to collect diamonds and summon powerful monsters!</p>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div>💎 Diamonds</div>
+                    <div class="stat-value" id="diamonds">0</div>
+                </div>
+                <div class="stat-item">
+                    <div>📚 Sessions</div>
+                    <div class="stat-value" id="sessions">0/12</div>
+                </div>
+                <div class="stat-item">
+                    <div>👾 Monsters</div>
+                    <div class="stat-value" id="monsterCount">0</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <section class="section">
+                <h2>📖 Course Sessions</h2>
+                <div class="session-grid" id="sessionGrid"></div>
+                <button class="summon-btn" id="summonBtn" onclick="startSummon()">
+                    🎲 Summon Monster (50 💎)
+                </button>
+            </section>
+
+            <section class="section">
+                <h2>👾 Monster Collection</h2>
+                <div class="monster-collection" id="monsterCollection"></div>
+                <button class="battle-btn" id="battleBtn" onclick="startBattle()" style="display:none;">
+                    ⚔️ Start Battle
+                </button>
+            </section>
+        </div>
+
+        <section class="battle-arena" id="battleArena">
+            <h2>⚔️ Battle Arena</h2>
+            <div class="battle-field">
+                <div class="fighter">
+                    <h3>Your Monster</h3>
+                    <div class="fighter-monster" id="playerMonster">👾</div>
+                    <div class="health-bar">
+                        <div class="health-fill" id="playerHealth" style="width: 100%"></div>
+                    </div>
+                    <div id="playerHP">100/100 HP</div>
+                    <div class="abilities" id="playerAbilities"></div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="fighter">
+                    <h3>AI Monster</h3>
+                    <div class="fighter-monster" id="aiMonster">🤖</div>
+                    <div class="health-bar">
+                        <div class="health-fill" id="aiHealth" style="width: 100%"></div>
+                    </div>
+                    <div id="aiHP">100/100 HP</div>
+                </div>
+            </div>
+            <div class="battle-log" id="battleLog"></div>
+        </section>
+    </div>
+
+    <!-- Summon Animation -->
+    <div class="summon-animation" id="summonAnimation">
+        <div class="summon-box" id="summonBox">
+            <div class="box-face"></div>
+        </div>
+        <div class="dna-container" id="dnaContainer">
+            <div class="dna-strand"></div>
+        </div>
+        <div class="light-sparks" id="lightSparks"></div>
+        <div class="particle-burst" id="particleBurst"></div>
+        <div class="revealed-monster" id="revealedMonster"></div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Game State
+        let gameState = {
+            diamonds: 0,
+            completedSessions: [],
+            monsters: [],
+            selectedMonster: null,
+            inBattle: false,
+            playerHP: 100,
+            aiHP: 100,
+            maxHP: 100
+        };
+
+        // Monster Database
+        const monsterDatabase = {
+            common: [
+                { name: 'Slime', icon: '🟢', hp: 80, abilities: ['Tackle', 'Bubble', 'Heal'], power: 15 },
+                { name: 'Bat', icon: '🦇', hp: 70, abilities: ['Bite', 'Screech', 'Fly'], power: 18 },
+                { name: 'Spider', icon: '🕷️', hp: 75, abilities: ['Web', 'Poison', 'Bite'], power: 17 },
+                { name: 'Rat', icon: '🐀', hp: 65, abilities: ['Scratch', 'Bite', 'Hide'], power: 14 }
+            ],
+            uncommon: [
+                { name: 'Wolf', icon: '🐺', hp: 90, abilities: ['Claw', 'Howl', 'Pack Attack'], power: 22 },
+                { name: 'Bear', icon: '🐻', hp: 100, abilities: ['Maul', 'Roar', 'Hibernation'], power: 25 },
+                { name: 'Eagle', icon: '🦅', hp: 85, abilities: ['Dive', 'Talon', 'Wind Blast'], power: 23 }
+            ],
+            rare: [
+                { name: 'Dragon', icon: '🐉', hp: 120, abilities: ['Fire Breath', 'Tail Whip', 'Dragon Rage'], power: 30 },
+                { name: 'Phoenix', icon: '🔥', hp: 110, abilities: ['Flame Burst', 'Rebirth', 'Solar Flare'], power: 28 },
+                { name: 'Griffin', icon: '🦅', hp: 115, abilities: ['Sky Dive', 'Beak Strike', 'Wing Shield'], power: 29 }
+            ],
+            epic: [
+                { name: 'Kraken', icon: '🐙', hp: 130, abilities: ['Tentacle Slam', 'Ink Cloud', 'Tidal Wave'], power: 32 },
+                { name: 'Titan', icon: '🗿', hp: 140, abilities: ['Earthquake', 'Rock Throw', 'Mountain Slam'], power: 35 },
+                { name: 'Demon', icon: '👹', hp: 125, abilities: ['Hell Fire', 'Dark Claw', 'Soul Drain'], power: 33 }
+            ],
+            legendary: [
+                { name: 'Cosmic Dragon', icon: '🌟', hp: 150, abilities: ['Cosmic Ray', 'Black Hole', 'Star Burst'], power: 40 },
+                { name: 'Ancient Phoenix', icon: '🦅', hp: 145, abilities: ['Eternal Flame', 'Time Warp', 'Phoenix Rising'], power: 38 },
+                { name: 'Void Lord', icon: '🌌', hp: 160, abilities: ['Void Crush', 'Dimension Rift', 'Chaos Storm'], power: 42 }
+            ]
+        };
+
+        // Initialize game
+        function initGame() {
+            loadGameState();
+            renderSessions();
+            updateStats();
+            renderMonsterCollection();
+        }
+
+        // Load game state from localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('monsterAcademyState');
+            if (saved) {
+                gameState = JSON.parse(saved);
+            }
+        }
+
+        // Save game state to localStorage
+        function saveGameState() {
+            localStorage.setItem('monsterAcademyState', JSON.stringify(gameState));
+        }
+
+        // Render session grid
+        function renderSessions() {
+            const grid = document.getElementById('sessionGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 12; i++) {
+                const session = document.createElement('div');
+                session.className = 'session-item';
+                if (gameState.completedSessions.includes(i)) {
+                    session.classList.add('completed');
+                }
+                session.innerHTML = `
+                    <div>Session ${i}</div>
+                    <div style="font-size: 0.8em; margin-top: 5px;">+100 💎</div>
+                `;
+                session.onclick = () => completeSession(i);
+                grid.appendChild(session);
+            }
+        }
+
+        // Complete session
+        function completeSession(sessionNum) {
+            if (gameState.completedSessions.includes(sessionNum)) {
+                showNotification('Session already completed!');
+                return;
+            }
+            
+            gameState.completedSessions.push(sessionNum);
+            gameState.diamonds += 100;
+            
+            showNotification(`Session ${sessionNum} completed! +100 💎`);
+            updateStats();
+            renderSessions();
+            saveGameState();
+        }
+
+        // Update stats display
+        function updateStats() {
+            document.getElementById('diamonds').textContent = gameState.diamonds;
+            document.getElementById('sessions').textContent = `${gameState.completedSessions.length}/12`;
+            document.getElementById('monsterCount').textContent = gameState.monsters.length;
+            
+            const summonBtn = document.getElementById('summonBtn');
+            summonBtn.disabled = gameState.diamonds < 50;
+            
+            const battleBtn = document.getElementById('battleBtn');
+            battleBtn.style.display = gameState.monsters.length > 0 ? 'block' : 'none';
+        }
+
+        // Start summon animation
+        function startSummon() {
+            if (gameState.diamonds < 50) {
+                showNotification('Not enough diamonds!');
+                return;
+            }
+            
+            gameState.diamonds -= 50;
+            updateStats();
+            saveGameState();
+            
+            const animation = document.getElementById('summonAnimation');
+            animation.classList.add('active');
+            
+            // Box animation
+            const box = document.getElementById('summonBox');
+            box.style.animation = 'none';
+            setTimeout(() => {
+                box.style.animation = 'boxRotate 2s ease-in-out';
+            }, 10);
+            
+            // DNA animation
+            setTimeout(() => {
+                const dna = document.getElementById('dnaContainer');
+                dna.classList.add('active');
+            }, 1500);
+            
+            // Light sparks
+            setTimeout(() => {
+                const sparks = document.getElementById('lightSparks');
+                sparks.innerHTML = '';
+                sparks.classList.add('active');
+                
+                const colors = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082'];
+                for (let i = 0; i < 6; i++) {
+                    const spark = document.createElement('div');
+                    spark.className = 'spark';
+                    spark.style.left = `${20 + i * 15}%`;
+                    spark.style.background = colors[i];
+                    spark.style.boxShadow = `0 0 10px ${colors[i]}`;
+                    sparks.appendChild(spark);
+                }
+            }, 2500);
+            
+            // Particle burst
+            setTimeout(() => {
+                const burst = document.getElementById('particleBurst');
+                burst.innerHTML = '';
+                burst.classList.add('active');
+                
+                for (let i = 0; i < 30; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    const angle = (Math.PI * 2 * i) / 30;
+                    const distance = 100 + Math.random() * 100;
+                    particle.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+                    particle.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+                    particle.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    burst.appendChild(particle);
+                }
+            }, 4500);
+            
+            // Reveal monster
+            setTimeout(() => {
+                const monster = summonMonster();
+                const revealed = document.getElementById('revealedMonster');
+                revealed.textContent = monster.icon;
+                revealed.style.animation = 'none';
+                setTimeout(() => {
+                    revealed.style.animation = 'monsterReveal 1s ease-out';
+                }, 10);
+                
+                setTimeout(() => {
+                    animation.classList.remove('active');
+                    document.getElementById('dnaContainer').classList.remove('active');
+                    document.getElementById('lightSparks').classList.remove('active');
+                    document.getElementById('particleBurst').classList.remove('active');
+                    showNotification(`You summoned ${monster.name}!`);
+                }, 2000);
+            }, 5500);
+        }
+
+        // Summon monster
+        function summonMonster() {
+            const rand = Math.random();
+            let rarity, pool;
+            
+            if (rand < 0.5) {
+                rarity = 'common';
+                pool = monsterDatabase.common;
+            } else if (rand < 0.75) {
+                rarity = 'uncommon';
+                pool = monsterDatabase.uncommon;
+            } else if (rand < 0.9) {
+                rarity = 'rare';
+                pool = monsterDatabase.rare;
+            } else if (rand < 0.98) {
+                rarity = 'epic';
+                pool = monsterDatabase.epic;
+            } else {
+                rarity = 'legendary';
+                pool = monsterDatabase.legendary;
+            }
+            
+            const monster = pool[Math.floor(Math.random() * pool.length)];
+            const newMonster = {
+                ...monster,
+                id: Date.now(),
+                rarity: rarity,
+                currentHP: monster.hp
+            };
+            
+            gameState.monsters.push(newMonster);
+            renderMonsterCollection();
+            updateStats();
+            saveGameState();
+            
+            return newMonster;
+        }
+
+        // Render monster collection
+        function renderMonsterCollection() {
+            const collection = document.getElementById('monsterCollection');
+            collection.innerHTML = '';
+            
+            gameState.monsters.forEach(monster => {
+                const card = document.createElement('div');
+                card.className = `monster-card rarity-${monster.rarity}`;
+                if (gameState.selectedMonster && gameState.selectedMonster.id === monster.id) {
+                    card.classList.add('selected');
+                }
+                card.innerHTML = `
+                    <div class="monster-icon">${monster.icon}</div>
+                    <div class="monster-name">${monster.name}</div>
+                    <div class="monster-rarity">${monster.rarity}</div>
+                `;
+                card.onclick = () => selectMonster(monster);
+                collection.appendChild(card);
+            });
+        }
+
+        // Select monster for battle
+        function selectMonster(monster) {
+            gameState.selectedMonster = monster;
+            renderMonsterCollection();
+            showNotification(`${monster.name} selected for battle!`);
+        }
+
+        // Start battle
+        function startBattle() {
+            if (!gameState.selectedMonster) {
+                showNotification('Please select a monster first!');
+                return;
+            }
+            
+            if (gameState.inBattle) return;
+            
+            gameState.inBattle = true;
+            gameState.playerHP = gameState.selectedMonster.hp;
+            gameState.aiHP = 100;
+            
+            const arena = document.getElementById('battleArena');
+            arena.classList.add('active');
+            
+            // Setup player monster
+            document.getElementById('playerMonster').textContent = gameState.selectedMonster.icon;
+            document.getElementById('playerHP').textContent = `${gameState.playerHP}/${gameState.selectedMonster.hp} HP`;
+            document.getElementById('playerHealth').style.width = `${(gameState.playerHP / gameState.selectedMonster.hp) * 100}%`;
+            
+            // Setup AI monster
+            const aiMonster = generateAIMonster();
+            document.getElementById('aiMonster').textContent = aiMonster.icon;
+            document.getElementById('aiHP').textContent = `${gameState.aiHP}/${aiMonster.hp} HP`;
+            
+            // Setup abilities
+            const abilitiesDiv = document.getElementById('playerAbilities');
+            abilitiesDiv.innerHTML = '';
+            gameState.selectedMonster.abilities.forEach((ability, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'ability-btn';
+                btn.textContent = ability;
+                btn.onclick = () => useAbility(index);
+                abilitiesDiv.appendChild(btn);
+            });
+            
+            // Clear battle log
+            document.getElementById('battleLog').innerHTML = '<div>Battle started!</div>';
+            
+            saveGameState();
+        }
+
+        // Generate AI monster
+        function generateAIMonster() {
+            const allMonsters = [
+                ...monsterDatabase.common,
+                ...monsterDatabase.uncommon,
+                ...monsterDatabase.rare
+            ];
+            return allMonsters[Math.floor(Math.random() * allMonsters.length)];
+        }
+
+        // Use ability
+        function useAbility(abilityIndex) {
+            if (!gameState.inBattle) return;
+            
+            const ability = gameState.selectedMonster.abilities[abilityIndex];
+            const damage = gameState.selectedMonster.power + Math.floor(Math.random() * 10);
+            
+            gameState.aiHP = Math.max(0, gameState.aiHP - damage);
+            updateBattleDisplay();
+            
+            addBattleLog(`${gameState.selectedMonster.name} used ${ability}! Dealt ${damage} damage!`);
+            
+            if (gameState.aiHP <= 0) {
+                endBattle(true);
+                return;
+            }
+            
+            // AI turn
+            setTimeout(() => aiTurn(), 1000);
+        }
+
+        // AI turn
+        function aiTurn() {
+            const damage = 15 + Math.floor(Math.random() * 15);
+            gameState.playerHP = Math.max(0, gameState.playerHP - damage);
+            updateBattleDisplay();
+            
+            addBattleLog(`AI monster attacked! Dealt ${damage} damage!`);
+            
+            if (gameState.playerHP <= 0) {
+                endBattle(false);
+            }
+        }
+
+        // Update battle display
+        function updateBattleDisplay() {
+            document.getElementById('playerHP').textContent = `${gameState.playerHP}/${gameState.selectedMonster.hp} HP`;
+            document.getElementById('playerHealth').style.width = `${(gameState.playerHP / gameState.selectedMonster.hp) * 100}%`;
+            document.getElementById('aiHP').textContent = `${gameState.aiHP}/100 HP`;
+            document.getElementById('aiHealth').style.width = `${gameState.aiHP}%`;
+        }
+
+        // Add battle log entry
+        function addBattleLog(message) {
+            const log = document.getElementById('battleLog');
+            const entry = document.createElement('div');
+            entry.textContent = message;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // End battle
+        function endBattle(won) {
+            gameState.inBattle = false;
+            
+            if (won) {
+                gameState.diamonds += 25;
+                showNotification('Victory! +25 diamonds');
+                addBattleLog('You won the battle!');
+            } else {
+                showNotification('Defeated! Try again!');
+                addBattleLog('You were defeated!');
+            }
+            
+            updateStats();
+            saveGameState();
+            
+            setTimeout(() => {
+                document.getElementById('battleArena').classList.remove('active');
+            }, 2000);
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.onload = initGame;
+    </script>
+</body>
+</html>
